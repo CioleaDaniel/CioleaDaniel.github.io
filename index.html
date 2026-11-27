@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniel Ciolea — DC-2026 die</title>
+<meta name="description" content="Portfolio of Daniel Ciolea, electronics & microelectronics student at UTCN — explore it as a silicon die.">
+<style>
+:root{
+  --bg:#05070d;--die:#0d1322;--grid:#1a2236;--metal:#b8893a;--pad:#c99a45;--ink:#e9e4d4;--mute:#9aa3b5;--sig:#7ee0c3;
+  --analog:#38c5a0;--pmu:#e0a83a;--io:#6bd46b;--logic:#9b7bff;--dsp:#5fa8ff;--tool:#c87533;--core:#d4a64a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 40%,#0c1222 0%,var(--bg) 70%);color:var(--ink);font-family:var(--mono);overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;font-size:12px;letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+header b{color:var(--core);font-weight:700}
+header nav a{color:var(--mute);text-decoration:none;margin-left:18px}
+header nav a:hover,header nav a:focus-visible{color:var(--sig)}
+main{display:flex;flex-direction:column;align-items:center;padding:0 16px 40px}
+.hint{font-size:12px;color:var(--mute);letter-spacing:.12em;margin:4px 0 14px;text-align:center;min-height:1.3em}
+.hint span{color:var(--sig)}
+.stage{position:relative;width:min(1100px,100%)}
+svg#die{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+.blk{cursor:pointer;outline:none}
+.blk .frame{transition:filter .25s,stroke-width .25s}
+.blk:hover .frame,.blk:focus-visible .frame,.blk.on .frame{filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 22px var(--c));stroke-width:2.6}
+.blk:focus-visible .frame{stroke-dasharray:6 4}
+.dim .blk:not(.on) {opacity:.45;transition:opacity .3s}
+.blk{transition:opacity .3s}
+.t{fill:var(--ink);font-size:13px;font-weight:700;letter-spacing:.06em}
+.s{fill:var(--mute);font-size:10.5px;letter-spacing:.04em}
+.tag{font-size:9px;letter-spacing:.12em;font-weight:700}
+text{font-family:var(--mono);pointer-events:none}
+.trace{fill:none;stroke:#7a5a26;stroke-width:2;opacity:.7}
+.pulse{fill:none;stroke:var(--sig);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:6 60;animation:flow 3.2s linear infinite}
+.pulse.hot{stroke:#fff;stroke-width:3;animation-duration:1.1s}
+@keyframes flow{to{stroke-dashoffset:-132}}
+.blink{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.pad{fill:var(--pad);opacity:.85;transition:opacity .3s,fill .3s}
+.pad.lit{fill:#ffe4a0;opacity:1}
+a.padlink .pad{cursor:pointer}
+a.padlink:hover .pad,a.padlink:focus-visible .pad{fill:var(--sig)}
+.boot .blk,.boot .pulse,.boot .pad{opacity:0}
+.scan{animation:scan 7s linear infinite}
+@keyframes scan{from{transform:translateY(-40px)}to{transform:translateY(560px)}}
+
+/* probe tooltip */
+#probe{position:absolute;pointer-events:none;background:#0b1120ee;border:1px solid var(--sig);color:var(--sig);font-size:11px;letter-spacing:.1em;padding:6px 9px;border-radius:3px;transform:translate(-50%,-140%);opacity:0;transition:opacity .15s;white-space:nowrap}
+#probe.show{opacity:1}
+
+/* panel */
+#panel{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:#0a0f1cf7;border-left:1px solid #243049;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto;z-index:10;backdrop-filter:blur(6px)}
+#panel.open{transform:none}
+#panel .inner{padding:28px 28px 40px}
+#panel .tag{display:inline-block;font-size:10px;letter-spacing:.2em;padding:4px 8px;border:1px solid var(--c);color:var(--c);border-radius:2px}
+#panel h2{font-size:24px;letter-spacing:.06em;margin:16px 0 6px;color:#f3e7c4}
+#panel .sub{color:var(--mute);font-size:12px;letter-spacing:.06em;margin-bottom:18px}
+#panel p{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.6;color:#cfd5e2;margin:0 0 14px}
+#panel ul{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+#panel li{font-size:12.5px;padding:9px 11px;background:#111a2e;border-left:2px solid var(--c);color:var(--ink)}
+#panel li b{color:var(--c);font-weight:700}
+#panel img{width:100%;border:1px solid #243049;border-radius:3px;margin:4px 0 16px;background:#fff}
+#panel .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+#panel .chips span{font-size:11px;padding:4px 8px;border:1px solid #2c3a57;border-radius:2px;color:var(--mute)}
+#panel a.cta{display:inline-block;font-size:12px;letter-spacing:.14em;text-decoration:none;color:#05070d;background:var(--c);padding:10px 14px;border-radius:2px;font-weight:700}
+#panel a.cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#close{position:absolute;top:16px;right:16px;background:none;border:1px solid #2c3a57;color:var(--mute);font-family:var(--mono);font-size:12px;padding:6px 10px;cursor:pointer;border-radius:2px}
+#close:hover,#close:focus-visible{color:var(--sig);border-color:var(--sig)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:16px;font-size:11px;color:var(--mute);letter-spacing:.1em}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid}
+#mods{display:none;width:100%;max-width:520px;margin-top:20px;gap:8px;flex-direction:column}
+#mods button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:13px 14px;background:#0f1628;border:1px solid #243049;border-left:3px solid var(--c);font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--ink)}
+#mods button span{color:var(--mute);font-size:10px;letter-spacing:.14em;text-align:right}
+#mods button:focus-visible{outline:2px solid var(--sig)}
+@media (max-width:640px){#mods{display:flex}}
+footer{text-align:center;font-size:11px;color:#56607a;letter-spacing:.14em;padding:10px 0 26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){header{padding:14px 16px;font-size:10px}header nav a{margin-left:10px}#panel{top:auto;bottom:0;height:78%;width:100%;border-left:0;border-top:1px solid #243049;transform:translateY(105%)}#panel.open{transform:none}}
+@media (prefers-reduced-motion:reduce){.pulse,.blink,.scan{animation:none}#panel{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><b>DC-2026</b> · rev A</div>
+  <nav><a href="https://github.com/CioleaDaniel">GitHub</a><a href="https://www.linkedin.com/in/daniel-madalin-ciolea-27413639a/">LinkedIn</a></nav>
+</header>
+<main>
+  <p class="hint" id="hint">Hover to probe a block · click to open it · <span>pads on the left edge are links</span></p>
+  <div class="stage">
+    <svg id="die" class="boot" viewBox="0 0 960 560" role="group" aria-label="Portfolio laid out as a silicon die. Each block is a project.">
+      <defs>
+        <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#1a2236" stroke-width=".6"/></pattern>
+        <pattern id="sram" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#3b2f6b"/></pattern>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#2a3550" stroke-width="1.4"/></pattern>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+        <linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0c3" stop-opacity="0"/><stop offset=".5" stop-color="#7ee0c3" stop-opacity=".09"/><stop offset="1" stop-color="#7ee0c3" stop-opacity="0"/></linearGradient>
+        <clipPath id="dieClip"><rect x="40" y="30" width="880" height="500" rx="6"/></clipPath>
+      </defs>
+      <rect x="40" y="30" width="880" height="500" rx="6" fill="#0d1322"/>
+      <rect x="40" y="30" width="880" height="500" rx="6" fill="url(#grid)"/>
+      <rect x="52" y="42" width="856" height="476" rx="3" fill="none" stroke="#b8893a" stroke-width="2.5" opacity=".75"/>
+      <rect x="58" y="48" width="844" height="464" rx="2" fill="none" stroke="#b8893a" stroke-width=".8" opacity=".4"/>
+      <g id="pads"></g>
+
+      <g id="traces"></g>
+      <g id="pulses"></g>
+
+      <g id="blocks"></g>
+
+      <g clip-path="url(#dieClip)" pointer-events="none"><rect class="scan" x="40" y="0" width="880" height="40" fill="url(#scanG)"/></g>
+      <rect x="40" y="30" width="880" height="500" rx="6" fill="url(#sheen)" pointer-events="none"/>
+      <text x="100" y="478" style="fill:#b8893a;font-size:9px;letter-spacing:.2em;opacity:.8">CLUJ-NAPOCA · RO</text>
+      <text x="864" y="478" text-anchor="end" style="fill:#b8893a;font-size:9px;letter-spacing:.2em;opacity:.8">DC-2026 · REV A</text>
+    </svg>
+    <div id="probe"></div>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="border-color:var(--analog)"></i>ANALOG</span>
+    <span><i style="border-color:var(--pmu)"></i>POWER</span>
+    <span><i style="border-color:var(--io)"></i>EMBEDDED / IO</span>
+    <span><i style="border-color:var(--logic)"></i>DIGITAL</span>
+    <span><i style="border-color:var(--dsp)"></i>SIGNAL PROC.</span>
+  </div>
+  <nav id="mods" aria-label="Modules"></nav>
+</main>
+<footer>Designed &amp; taped out by Daniel Ciolea · UTCN ETTI · 2026</footer>
+
+<aside id="panel" aria-hidden="true" aria-labelledby="ptitle" role="dialog">
+  <button id="close" aria-label="Close panel">ESC ✕</button>
+  <div class="inner" id="pbody"></div>
+</aside>
+
+<script>
+const RAW="https://raw.githubusercontent.com/CioleaDaniel/orcad-audio-amplifier/main/images/";
+const B=[
+ {id:"core",x:310,y:210,w:340,h:130,c:"--core",fill:"#141b2e",tag:"CORE_0",title:"DANIEL CIOLEA",
+  lines:["ELECTRONICS · MICROELECTRONICS (MON) · UTCN","ANALOG IC · FPGA · EMBEDDED"],
+  panel:{tag:"ABOUT",sub:"Year III · ETTI · Technical University of Cluj-Napoca",
+   body:["I'm a third-year Electronics, Telecommunications and IT student specializing in Microelectronics, Optoelectronics and Nanotechnologies.","I like work where circuit theory meets the bench: designing a circuit, simulating it, then seeing whether silicon (or a breadboard) agrees. I'm exploring three directions in parallel — analog IC design, digital design on FPGA, and embedded systems — and every block on this die is one experiment in that search."],
+   list:[["Focus","Analog IC · FPGA · Embedded"],["Based in","Cluj-Napoca, Romania"],["Highlight","NASA Space Apps 2026 — Galactic Problem Solver"]],
+   link:["LINKEDIN →","https://www.linkedin.com/in/daniel-madalin-ciolea-27413639a/"]}},
+ {id:"amp",x:100,y:96,w:250,h:100,c:"--analog",fill:"#0f2a2a",tag:"ANALOG · PUBLISHED",title:"AUDIO POWER AMP",lines:["OrCAD · PSpice · ~14 W / 6 Ω"],
+  panel:{tag:"ANALOG · PUBLISHED",sub:"OrCAD Capture · PSpice",
+   body:["A three-stage audio power amplifier: two OPA134 op-amp gain stages followed by a complementary class-AB output stage (BD135/BC337 and BD136/BC327), biased with four 1N4148 diodes to reduce crossover distortion. It drives a 6 Ω load from a ±18 V supply."],
+   img:"schematic.png",
+   list:[["≈ 14 W","into 6 Ω (12.97 V / 2.16 A peak, simulated)"],["−3 dB band","≈ 95 Hz – 2.95 kHz"],["Analyses","AC sweep · transient · per-stage gain · GBW"]],
+   chips:["OPA134","class AB","PSpice","BOM"],
+   link:["VIEW REPOSITORY →","https://github.com/CioleaDaniel/orcad-audio-amplifier"]}},
+ {id:"ldo",x:610,y:96,w:250,h:100,c:"--pmu",fill:"#2a2210",tag:"PMU · IN PROGRESS",title:"LDO REGULATOR",lines:["Cadence Virtuoso · CMOS"],progress:.45,
+  panel:{tag:"POWER · IN PROGRESS",sub:"Cadence Virtuoso · CMOS",
+   body:["A low-dropout linear regulator designed at transistor level in Cadence Virtuoso. This block is still being routed — schematics, simulations and layout will be published here when ready."],
+   chips:["Virtuoso","CMOS","Analog IC"]}},
+ {id:"astra",x:100,y:356,w:250,h:100,c:"--io",fill:"#10261a",tag:"SENSOR IO · NASA SPACE APPS '26",title:"ASTRA",lines:["Astronaut health monitor · ESP32","MAX30102 · ICM-20948"],
+  panel:{tag:"EMBEDDED · HACKATHON",sub:"NASA Space Apps Challenge 2026 · Galactic Problem Solver",
+   body:["ASTRA is an astronaut health monitoring prototype built with a five-person team during the NASA Space Apps Challenge 2026. An ESP32 reads a MAX30102 pulse-oximetry sensor and an ICM-20948 9-axis IMU to track vital signs and motion."],
+   list:[["Award","Galactic Problem Solver"],["Team","5 people"]],
+   chips:["ESP32","MAX30102","ICM-20948","C/C++"]}},
+ {id:"safe",x:610,y:356,w:250,h:100,c:"--logic",fill:"#1c1636",tag:"FPGA LOGIC",title:"DIGITAL SAFE",lines:["VHDL · Xilinx Vivado"],sram:true,
+  panel:{tag:"DIGITAL · ACADEMIC",sub:"VHDL · Xilinx Vivado",
+   body:["A digital safe implemented in VHDL and synthesized in Xilinx Vivado. Documentation and source will be published here."],
+   chips:["VHDL","Vivado","FPGA"]}},
+ {id:"bp",x:400,y:96,w:160,h:54,c:"--dsp",fill:"#16213a",tag:"DSP",title:"BAND-PASS GUI",lines:["MATLAB"],small:true,
+  panel:{tag:"SIGNAL PROCESSING · ACADEMIC",sub:"MATLAB",
+   body:["A MATLAB GUI for band-pass filter analysis. Documentation and source will be published here."],
+   chips:["MATLAB","Filters","GUI"]}},
+ {id:"tool",x:400,y:400,w:160,h:56,c:"--tool",fill:"#141b2e",tag:"TOOLCHAIN",title:"",lines:["Virtuoso · OrCAD · LTspice","Vivado · Verilog · C/C++"],small:true,
+  panel:{tag:"TOOLCHAIN",sub:"What this die was built with",
+   body:["The tools I use day to day across analog, digital and embedded work."],
+   list:[["EDA","Cadence Virtuoso · OrCAD · LTspice"],["Digital","Verilog · VHDL · Xilinx Vivado"],["Code","C / C++ · MATLAB · Arduino / ESP32"]]}}
+];
+const TR=[["r1","M310 220 H250 V196"],["r2","M650 220 H710 V196"],["r3","M310 330 H250 V356"],["r4","M650 330 H710 V356"],["r5","M480 210 V150"],["r6","M480 340 V400"],
+ ["r7","M155 74 V96"],["r8","M255 74 V96"],["r9","M705 74 V96"],["r10","M805 74 V96"],["r11","M84 169 H100"],["r12","M84 419 H100"],["r13","M876 169 H860"],["r14","M876 419 H860"],["r15","M205 456 V486"],["r16","M755 456 V486"],["r17","M480 74 V96"],["r18","M480 456 V486"]];
+const FEED={core:["r5","r6","r1","r2","r3","r4"],amp:["r1","r7","r8","r11"],ldo:["r2","r9","r10","r13"],astra:["r3","r12","r15"],safe:["r4","r14","r16"],bp:["r5","r17"],tool:["r6","r18"]};
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const svg=document.getElementById("die");
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// pads
+const pads=document.getElementById("pads"), padEls=[];
+for(let i=0;i<16;i++){padEls.push(el("rect",{class:"pad",x:96+i*50,y:56,width:18,height:18},pads));padEls.push(el("rect",{class:"pad",x:96+i*50,y:486,width:18,height:18},pads));}
+const LINKS=[["GitHub","https://github.com/CioleaDaniel"],["LinkedIn","https://www.linkedin.com/in/daniel-madalin-ciolea-27413639a/"],["Audio amp repo","https://github.com/CioleaDaniel/orcad-audio-amplifier"]];
+for(let i=0;i<7;i++){
+  const y=110+i*50;
+  if(i>=2&&i<5){const L=LINKS[i-2];const a=el("a",{href:L[1],class:"padlink","aria-label":"Pad: "+L[0],"data-probe":"PAD · "+L[0].toUpperCase()},pads);padEls.push(el("rect",{class:"pad",x:66,y,width:18,height:18},a));}
+  else padEls.push(el("rect",{class:"pad",x:66,y,width:18,height:18},pads));
+  padEls.push(el("rect",{class:"pad",x:876,y,width:18,height:18},pads));
+}
+// traces
+const tg=document.getElementById("traces"),pg=document.getElementById("pulses"),P={};
+TR.forEach(([id,d],i)=>{el("path",{class:"trace",d},tg);P[id]=el("path",{class:"pulse",d,style:`animation-delay:${-(i%3)*1.1}s;${i>5?"stroke:#f3c969;stroke-dasharray:3 9":""}`},pg)});
+
+// blocks
+const bg=document.getElementById("blocks");
+B.forEach(b=>{
+  const c=css(b.c);
+  const g=el("g",{class:"blk",tabindex:"0",role:"button","aria-label":(b.title||b.tag)+" — open details","data-id":b.id,style:`--c:${c}`},bg);
+  el("rect",{class:"frame",x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:b.fill,stroke:c,"stroke-width":b.id==="core"?1.6:1.4},g);
+  const px=b.x+(b.small?12:16);
+  if(b.id==="core"){
+    el("rect",{x:b.x+8,y:b.y+8,width:b.w-16,height:b.h-16,rx:2,fill:"url(#hatch)",opacity:.35},g);
+    const t=el("text",{x:480,y:252,"text-anchor":"middle",style:"fill:#f3e7c4;font-size:22px;font-weight:800;letter-spacing:.12em"},g);t.textContent=b.title;
+    const s1=el("text",{x:480,y:276,"text-anchor":"middle",class:"s"},g);s1.textContent=b.lines[0];
+    const s2=el("text",{x:480,y:300,"text-anchor":"middle",class:"s",style:"fill:var(--sig)"},g);s2.textContent=b.lines[1];
+    const tg2=el("text",{x:b.x+16,y:b.y+120,class:"tag",style:`fill:${c}`},g);tg2.textContent=b.tag;
+    el("circle",{cx:b.x+b.w-18,cy:b.y+116,r:3.5,fill:css("--sig"),class:"blink"},g);
+    return;
+  }
+  const tag=el("text",{x:px,y:b.y+(b.small?19:22),class:"tag",style:`fill:${c}`},g);tag.textContent=b.tag;
+  let y=b.y+(b.small?37:44);
+  if(b.title){const t=el("text",{x:px,y,class:b.small?"":"t",style:b.small?"fill:var(--ink);font-size:11.5px;font-weight:700":""},g);t.textContent=b.title;y+=b.small?12:17}
+  else y-=b.small?3:0;
+  b.lines.forEach(l=>{const s=el("text",{x:px,y,class:b.small?"":"s",style:b.small?"fill:var(--ink);font-size:9.5px":""},g);s.textContent=l;y+=b.small?13:16});
+  if(b.progress){el("rect",{x:px,y:b.y+74,width:150,height:6,fill:"#3a2f15"},g);el("rect",{x:px,y:b.y+74,width:150*b.progress,height:6,fill:c},g)}
+  if(b.id==="amp")el("path",{d:`M${px} ${b.y+74} l8 -10 l8 10 l8 -10 l8 10 l8 -10`,fill:"none",stroke:c,"stroke-width":1.2,opacity:.6},g);
+  if(b.sram)el("rect",{x:b.x+160,y:b.y+48,width:76,height:40,fill:"url(#sram)",opacity:.9},g);
+  if(!b.small)el("circle",{cx:b.x+b.w-16,cy:b.y+16,r:3.5,fill:c,class:"blink",style:`animation-delay:${-Math.random()*2}s`},g);
+});
+
+// mobile module list
+const mods=document.getElementById("mods");
+B.forEach(b=>{const btn=document.createElement("button");btn.style.setProperty("--c",css(b.c));btn.innerHTML=`${b.id==="core"?"ABOUT ME":(b.title||b.tag)}<span>${b.tag.split(" · ")[0]}</span>`;btn.onclick=()=>open(b.id);mods.appendChild(btn)});
+// probe + interactions
+const probe=document.getElementById("probe"),stage=document.querySelector(".stage");
+function showProbe(e,txt){const r=stage.getBoundingClientRect();probe.textContent=txt;probe.style.left=(e.clientX-r.left)+"px";probe.style.top=(e.clientY-r.top)+"px";probe.classList.add("show")}
+function hot(id,on){(FEED[id]||[]).forEach(r=>P[r].classList.toggle("hot",on))}
+const byId=Object.fromEntries(B.map(b=>[b.id,b]));
+document.querySelectorAll(".blk").forEach(g=>{
+  const b=byId[g.dataset.id];
+  const v=b.id==="core"?"VDD 1.8 V · ID OK":b.id==="ldo"?"VOUT ROUTING… 45%":b.id==="amp"?"VOUT 12.97 Vpk":"SIGNAL OK";
+  g.addEventListener("mousemove",e=>showProbe(e,`PROBE · ${(b.title||b.tag)} · ${v}`));
+  g.addEventListener("mouseenter",()=>hot(b.id,true));
+  g.addEventListener("mouseleave",()=>{probe.classList.remove("show");if(current!==b.id)hot(b.id,false)});
+  g.addEventListener("focus",()=>hot(b.id,true));g.addEventListener("blur",()=>{if(current!==b.id)hot(b.id,false)});
+  g.addEventListener("click",()=>open(b.id));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(b.id)}});
+});
+document.querySelectorAll("a.padlink").forEach(a=>{a.addEventListener("mousemove",e=>showProbe(e,a.dataset.probe));a.addEventListener("mouseleave",()=>probe.classList.remove("show"))});
+
+const panel=document.getElementById("panel"),pbody=document.getElementById("pbody");let current=null,lastFocus=null;
+const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function open(id){
+  const b=byId[id],p=b.panel,c=css(b.c);
+  if(current)hot(current,false);current=id;hot(id,true);lastFocus=document.activeElement;
+  document.querySelectorAll(".blk").forEach(g=>g.classList.toggle("on",g.dataset.id===id));svg.classList.add("dim");
+  panel.style.setProperty("--c",c);
+  pbody.innerHTML=`<span class="tag">${esc(p.tag)}</span><h2 id="ptitle">${esc(b.id==="core"?"Daniel Ciolea":(b.title||b.tag).replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()))}</h2><div class="sub">${esc(p.sub)}</div>`
+   +(p.img?`<img src="${RAW+p.img}" alt="${esc(b.title)} schematic" loading="lazy">`:"")
+   +p.body.map(t=>`<p>${esc(t)}</p>`).join("")
+   +(p.list?`<ul>${p.list.map(([k,v])=>`<li><b>${esc(k)}</b> — ${esc(v)}</li>`).join("")}</ul>`:"")
+   +(p.chips?`<div class="chips">${p.chips.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")
+   +(p.link?`<a class="cta" href="${p.link[1]}">${esc(p.link[0])}</a>`:"");
+  panel.classList.add("open");panel.setAttribute("aria-hidden","false");document.getElementById("close").focus();
+  history.replaceState(null,"","#"+id);
+}
+function close(){if(!current)return;hot(current,false);current=null;panel.classList.remove("open");panel.setAttribute("aria-hidden","true");svg.classList.remove("dim");document.querySelectorAll(".blk").forEach(g=>g.classList.remove("on"));history.replaceState(null,"",location.pathname);lastFocus&&lastFocus.focus&&lastFocus.focus()}
+document.getElementById("close").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+svg.addEventListener("click",e=>{if(!e.target.closest(".blk")&&!e.target.closest("a"))close()});
+if(matchMedia("(hover:none)").matches)document.getElementById("hint").innerHTML="Tap a block to open it · <span>pads on the left edge are links</span>";
+
+// power-on sequence
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function boot(){
+  svg.classList.remove("boot");
+  if(reduce)return;
+  padEls.forEach((p,i)=>{p.style.opacity=0;setTimeout(()=>{p.style.opacity="";p.classList.add("lit");setTimeout(()=>p.classList.remove("lit"),260)},i*14)});
+  const gs=[...document.querySelectorAll(".blk")];gs.forEach(g=>g.style.opacity=0);
+  gs.forEach((g,i)=>setTimeout(()=>{g.style.opacity="";},700+i*120));
+}
+boot();
+if(location.hash&&byId[location.hash.slice(1)])setTimeout(()=>open(location.hash.slice(1)),reduce?0:1400);
+</script>
+</body>
+</html>
