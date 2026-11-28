@@ -122,7 +122,6 @@ footer{text-align:center;font-size:11px;color:#56607a;letter-spacing:.14em;paddi
     <span><i style="border-color:var(--pmu)"></i>POWER</span>
     <span><i style="border-color:var(--io)"></i>EMBEDDED / IO</span>
     <span><i style="border-color:var(--logic)"></i>DIGITAL</span>
-    <span><i style="border-color:var(--dsp)"></i>SIGNAL PROC.</span>
   </div>
   <nav id="mods" aria-label="Modules"></nav>
 </main>
@@ -162,18 +161,14 @@ const B=[
   panel:{tag:"DIGITAL · ACADEMIC",sub:"VHDL · Xilinx Vivado",
    body:["A digital safe implemented in VHDL and synthesized in Xilinx Vivado. Documentation and source will be published here."],
    chips:["VHDL","Vivado","FPGA"]}},
- {id:"bp",x:400,y:96,w:160,h:54,c:"--dsp",fill:"#16213a",tag:"DSP",title:"BAND-PASS GUI",lines:["MATLAB"],small:true,
-  panel:{tag:"SIGNAL PROCESSING · ACADEMIC",sub:"MATLAB",
-   body:["A MATLAB GUI for band-pass filter analysis. Documentation and source will be published here."],
-   chips:["MATLAB","Filters","GUI"]}},
  {id:"tool",x:400,y:400,w:160,h:56,c:"--tool",fill:"#141b2e",tag:"TOOLCHAIN",title:"",lines:["Virtuoso · OrCAD · LTspice","Vivado · Verilog · C/C++"],small:true,
   panel:{tag:"TOOLCHAIN",sub:"What this die was built with",
    body:["The tools I use day to day across analog, digital and embedded work."],
    list:[["EDA","Cadence Virtuoso · OrCAD · LTspice"],["Digital","Verilog · VHDL · Xilinx Vivado"],["Code","C / C++ · MATLAB · Arduino / ESP32"]]}}
 ];
-const TR=[["r1","M310 220 H250 V196"],["r2","M650 220 H710 V196"],["r3","M310 330 H250 V356"],["r4","M650 330 H710 V356"],["r5","M480 210 V150"],["r6","M480 340 V400"],
- ["r7","M155 74 V96"],["r8","M255 74 V96"],["r9","M705 74 V96"],["r10","M805 74 V96"],["r11","M84 169 H100"],["r12","M84 419 H100"],["r13","M876 169 H860"],["r14","M876 419 H860"],["r15","M205 456 V486"],["r16","M755 456 V486"],["r17","M480 74 V96"],["r18","M480 456 V486"]];
-const FEED={core:["r5","r6","r1","r2","r3","r4"],amp:["r1","r7","r8","r11"],ldo:["r2","r9","r10","r13"],astra:["r3","r12","r15"],safe:["r4","r14","r16"],bp:["r5","r17"],tool:["r6","r18"]};
+const TR=[["r1","M310 220 H250 V196"],["r2","M650 220 H710 V196"],["r3","M310 330 H250 V356"],["r4","M650 330 H710 V356"],["r6","M480 340 V400"],
+ ["r7","M155 74 V96"],["r8","M255 74 V96"],["r9","M705 74 V96"],["r10","M805 74 V96"],["r11","M84 169 H100"],["r12","M84 419 H100"],["r13","M876 169 H860"],["r14","M876 419 H860"],["r15","M205 456 V486"],["r16","M755 456 V486"],["r18","M480 456 V486"]];
+const FEED={core:["r6","r1","r2","r3","r4"],amp:["r1","r7","r8","r11"],ldo:["r2","r9","r10","r13"],astra:["r3","r12","r15"],safe:["r4","r14","r16"],tool:["r6","r18"]};
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 const svg=document.getElementById("die");
